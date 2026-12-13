@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: react-urfu-project-12
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && make build
+    startCommand: make start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.21.0
