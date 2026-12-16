@@ -10,7 +10,7 @@
 
 ## Стек
 
-- JavaScript
+- TypeScript
 
 ## Установка
 

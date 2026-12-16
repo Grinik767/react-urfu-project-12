@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
-import LoginPage from './LoginPage.jsx'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import type { Socket } from 'socket.io-client'
+import { useAuthStore } from './authStore'
+import LoginPage from './LoginPage'
 import './styles.css'
 
-function ChatPage({ socket }) {
+interface SocketProps {
+  socket: Socket
+}
+
+function ChatPage({ socket }: SocketProps) {
   const [connected, setConnected] = useState(socket.connected)
 
   useEffect(() => {
@@ -23,7 +29,6 @@ function ChatPage({ socket }) {
     <section className="panel">
       <h1>Чат Хекслета</h1>
       <p role="status">{connected ? 'Сервер подключён' : 'Ожидание подключения к серверу'}</p>
-      <Link to="/login">Войти</Link>
     </section>
   )
 }
@@ -37,12 +42,17 @@ function NotFoundPage() {
   )
 }
 
-export default function App({ socket }) {
+export default function App({ socket }: SocketProps) {
+  const token = useAuthStore((state) => state.token)
+
   return (
     <BrowserRouter>
       <main className="page">
         <Routes>
-          <Route path="/" element={<ChatPage socket={socket} />} />
+          <Route
+            path="/"
+            element={token ? <ChatPage socket={socket} /> : <Navigate to="/login" replace />}
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
