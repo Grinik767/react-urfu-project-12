@@ -10,7 +10,7 @@ interface LoginValues {
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const setToken = useAuthStore((state) => state.setToken)
+  const setSession = useAuthStore((state) => state.setSession)
   const [error, setError] = useState('')
   const form = useForm<LoginValues>({
     initialValues: { username: '', password: '' },
@@ -41,7 +41,7 @@ export default function LoginPage() {
         throw new Error('Login response is missing a token')
       }
 
-      setToken(data.token)
+      setSession(data.token, values.username)
       navigate('/', { replace: true })
     } catch {
       setError('Не удалось войти. Попробуйте ещё раз.')
@@ -70,7 +70,7 @@ export default function LoginPage() {
           {...form.getInputProps('password')}
         />
 
-        {error && <p className="login-error" role="alert">{error}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
         <button type="submit" disabled={form.submitting}>Войти</button>
       </form>
     </section>

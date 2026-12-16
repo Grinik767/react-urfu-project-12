@@ -3,18 +3,20 @@ import { persist } from 'zustand/middleware'
 
 interface AuthState {
   token: string | null
-  setToken: (token: string) => void
+  username: string | null
+  setSession: (token: string, username: string) => void
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
-      setToken: (token) => set({ token }),
+      username: null,
+      setSession: (token, username) => set({ token, username }),
     }),
     {
       name: 'auth',
-      partialize: ({ token }) => ({ token }),
+      partialize: ({ token, username }) => ({ token, username }),
     },
   ),
 )
