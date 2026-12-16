@@ -176,8 +176,31 @@ a {
   cursor: default;
 }
 
+.channels-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.channels-heading h2 {
+  margin: 0;
+}
+
+.channels ul {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 0.2rem;
+}
+
+.channel-row {
+  display: grid;
+  min-width: 0;
+  align-items: start;
+}
+
 .channels button {
-  width: 100%;
   color: inherit;
   background: transparent;
   text-align: left;
@@ -191,6 +214,114 @@ a {
 .channels button[aria-pressed="true"] {
   color: #fff;
   background: #2649aa;
+}
+
+.channels-heading button {
+  flex: 0 0 auto;
+  padding: 0.15rem 0.65rem;
+  color: #fff;
+  background: #2649aa;
+}
+
+.channels-heading button:hover {
+  background: #1d3782;
+}
+
+.channel-row > button,
+.channel-menu {
+  grid-area: 1 / 1;
+}
+
+.channel-row:has(.channel-menu) > button {
+  margin-right: 2.25rem;
+}
+
+.channel-menu {
+  justify-self: end;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.channel-menu summary,
+.channel-menu-actions {
+  pointer-events: auto;
+}
+
+.channel-menu summary {
+  display: block;
+  width: 2.25rem;
+  margin-left: auto;
+  padding-block: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.channel-menu summary:hover,
+.channel-menu[open] summary {
+  background: #e5ecfb;
+}
+
+.channel-menu-actions {
+  display: grid;
+  margin-block: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #dce3f0;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.channel-dialog {
+  box-sizing: border-box;
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 1.5rem;
+  border: 1px solid #dce3f0;
+  border-radius: 1rem;
+  color: inherit;
+  background: #fff;
+}
+
+.channel-dialog::backdrop {
+  background: #17233c80;
+}
+
+.channel-dialog-form {
+  display: grid;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.channel-dialog-form p {
+  margin: 0;
+}
+
+.channel-dialog-form input {
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #9aa8bf;
+  border-radius: 0.5rem;
+  color: inherit;
+  font: inherit;
+}
+
+.channel-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.channel-dialog-actions button[type="button"] {
+  border-color: #9aa8bf;
+  color: inherit;
+  background: #fff;
+}
+
+.channel-dialog-actions button[data-danger] {
+  background: #b42318;
 }
 
 .conversation {
@@ -247,8 +378,7 @@ a {
   }
 
   .channels ul {
-    display: flex;
-    flex-wrap: wrap;
+    max-height: 24vh;
   }
 }
 

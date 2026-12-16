@@ -32,6 +32,23 @@ async function request<T>(path: string, token: string, options: RequestInit = {}
 export const getChannels = (token: string, signal: AbortSignal) =>
   request<Channel[]>('/channels', token, { signal })
 
+export const addChannel = (token: string, name: string) =>
+  request<Channel>('/channels', token, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+
+export const renameChannel = (token: string, id: string, name: string) =>
+  request<Channel>(`/channels/${encodeURIComponent(id)}`, token, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+
+export const removeChannel = (token: string, id: string) =>
+  request<Pick<Channel, 'id'>>(`/channels/${encodeURIComponent(id)}`, token, { method: 'DELETE' })
+
 export const getMessages = (token: string, signal: AbortSignal) =>
   request<Message[]>('/messages', token, { signal })
 

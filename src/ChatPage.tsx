@@ -1,13 +1,14 @@
-import { onlineManager, useQuery } from '@tanstack/react-query'
-import { useSyncExternalStore } from 'react'
+import { onlineManager } from '@tanstack/react-query'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
+import { useChatChannels } from './chat/channelQueries'
 import ChannelList from './chat/ChannelList'
+import ChannelModal from './chat/ChannelModal'
 import MessageForm from './chat/MessageForm'
 import MessageList from './chat/MessageList'
 import { useChatMessages } from './chat/messageQueries'
-import { getChannels } from './chatApi'
 import { useChatStore } from './chatStore'
 
 interface ChatPageProps {
@@ -23,13 +24,19 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
   const username = useAuthStore((state) => state.username)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
   const selectChannel = useChatStore((state) => state.selectChannel)
+  const modal = useChatStore((state) => state.modal)
+  const setModal = useChatStore((state) => state.setModal)
 
-  const channels = useQuery({
-    queryKey: ['chat', token, 'channels'],
-    queryFn: ({ signal }) => getChannels(token, signal),
-    retry: 1,
-  })
+  const channels = useChatChannels(socket, token)
   const { messages, connected } = useChatMessages(socket, token)
+  const selectedChannel = channels.data?.find(({ id }) => id === selectedChannelId)
+  const modalChannelId = modal && modal.type !== 'add' ? modal.channelId : null
+  const modalChannel = channels.data?.find(({ id }) => id === modalChannelId)
+
+  useEffect(() => {
+    if (channels.data && selectedChannelId && !selectedChannel) selectChannel(null)
+    if (channels.data && modalChannelId && !modalChannel) setModal(null)
+  }, [channels.data, modalChannel, modalChannelId, selectedChannel, selectedChannelId, selectChannel, setModal])
 
   let connectionStatus = 'Подключаемся к чату…'
   if (!online) {
@@ -38,7 +45,7 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
     connectionStatus = 'Сервер подключён'
   }
 
-  const activeChannel = channels.data?.find(({ id }) => id === selectedChannelId)
+  const activeChannel = selectedChannel
     ?? channels.data?.find(({ name }) => name === 'general')
     ?? channels.data?.[0]
   const channelMessages = messages.data?.filter(({ channelId }) => channelId === activeChannel?.id)
@@ -72,7 +79,9 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
           channels={channels.data}
           activeChannelId={activeChannel?.id}
           isLoading={channels.isPending}
+          canAdd={online && Boolean(channels.data)}
           onSelect={selectChannel}
+          onManage={setModal}
         />
 
         {activeChannel && (
@@ -91,6 +100,17 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
           </section>
         )}
       </div>
+      {modal && channels.data && (
+        <ChannelModal
+          key={`${modal.type}:${modalChannelId ?? ''}`}
+          modal={modal}
+          channel={modalChannel}
+          channels={channels.data}
+          token={token}
+          online={online}
+          onClose={() => setModal(null)}
+        />
+      )}
     </section>
   )
 }

@@ -7,6 +7,19 @@ import type { Message } from '../chatApi'
 
 const messagesKey = (token: string) => ['chat', token, 'messages'] as const
 
+export function removeChannelMessages(queryClient: QueryClient, token: string, channelId: string) {
+  const queryKey = messagesKey(token)
+  const fetching = queryClient.getQueryState(queryKey)?.fetchStatus === 'fetching'
+  if (fetching) {
+    void queryClient.cancelQueries({ queryKey })
+  }
+  queryClient.setQueryData<Message[]>(queryKey, (history) =>
+    history?.filter((message) => message.channelId !== channelId))
+  if (fetching || !queryClient.getQueryData(queryKey)) {
+    void queryClient.invalidateQueries({ queryKey })
+  }
+}
+
 function cacheMessage(queryClient: QueryClient, token: string, message: Message) {
   const queryKey = messagesKey(token)
   const fetching = queryClient.getQueryState(queryKey)?.fetchStatus === 'fetching'
