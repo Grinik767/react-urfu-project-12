@@ -42,6 +42,7 @@ function Dialog({ title, pending, onClose, children }: DialogProps) {
 }
 
 const nameLimits = { min: 3, max: 20 }
+const normalizeName = (name: string) => censorProfanity(name.trim())
 
 function ChannelNameForm({ modal, channel, channels, token, online, onClose }: ChannelModalProps) {
   const { t } = useTranslation()
@@ -50,12 +51,11 @@ function ChannelNameForm({ modal, channel, channels, token, online, onClose }: C
   const renaming = modal.type === 'rename'
   const form = useForm({
     initialValues: { name: channel?.name ?? '' },
-    transformValues: ({ name }) => ({ name: name.trim() }),
+    transformValues: ({ name }) => ({ name: normalizeName(name) }),
     validate: {
       name: (value) => {
-        const name = value.trim()
+        const name = normalizeName(value)
         return validateLength(name)
-          ?? (censorProfanity(name) !== name ? t('channels.profaneName') : null)
           ?? (channels.some((item) => item.id !== channel?.id && item.name === name)
             ? t('channels.duplicateName')
             : null)

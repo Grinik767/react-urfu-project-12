@@ -61,11 +61,13 @@ export default function ChannelList({ channels, activeChannelId, isLoading, canA
                   variant={selected ? 'filled' : 'subtle'}
                   color={selected ? 'blue' : 'gray'}
                   size="compact-md"
+                  leftSection={<Text span inherit aria-hidden="true">{t('channels.prefix')}</Text>}
+                  aria-label={name}
                   aria-pressed={selected}
                   title={name}
                   onClick={() => onSelect(channel.id)}
                 >
-                  <Text span inherit truncate>{name}</Text>
+                  <Text span inherit truncate>{channel.name}</Text>
                 </Button>
                 {channel.removable && <ChannelMenu channel={channel} onManage={onManage} />}
               </Flex>
