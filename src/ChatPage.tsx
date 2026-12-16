@@ -1,5 +1,6 @@
+import { notifications } from '@mantine/notifications'
 import { onlineManager } from '@tanstack/react-query'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
@@ -15,14 +16,11 @@ import { useChatStore } from './chatStore'
 interface ChatPageProps {
   socket: Socket
   token: string
+  online: boolean
 }
 
-const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callback)
-const getOnline = () => onlineManager.isOnline()
-
-export default function ChatPage({ socket, token }: ChatPageProps) {
+export default function ChatPage({ socket, token, online }: ChatPageProps) {
   const { t } = useTranslation()
-  const online = useSyncExternalStore(subscribeOnline, getOnline)
   const username = useAuthStore((state) => state.username)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
   const selectChannel = useChatStore((state) => state.selectChannel)
@@ -52,6 +50,18 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
     ?? channels.data?.[0]
   const channelMessages = messages.data?.filter(({ channelId }) => channelId === activeChannel?.id)
   const hasError = channels.isError || messages.isError
+
+  useEffect(() => {
+    if (!hasError || !onlineManager.isOnline()) return
+
+    notifications.show({
+      id: 'chat-load-error',
+      message: t('chat.loadFailed'),
+      color: 'red',
+      role: 'alert',
+      closeButtonProps: { 'aria-label': t('actions.close') },
+    })
+  }, [hasError, channels.errorUpdatedAt, messages.errorUpdatedAt, t])
 
   const retry = () => {
     if (channels.isError) {

@@ -1,6 +1,8 @@
+import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from '../authStore'
 import { addChannel, getChannels, removeChannel, renameChannel } from '../chatApi'
@@ -57,6 +59,7 @@ type ChannelChange = { type: 'add'; name: string }
   | { type: 'remove'; channel: Channel }
 
 export function useChangeChannel(token: string) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -77,6 +80,13 @@ export function useChangeChannel(token: string) {
     retry: false,
     onSuccess: (channel, change) => {
       if (useAuthStore.getState().token !== token) return
+
+      notifications.show({
+        message: t(`notifications.channels.${change.type}`),
+        color: 'green',
+        role: 'status',
+        closeButtonProps: { 'aria-label': t('actions.close') },
+      })
 
       if (change.type === 'remove') {
         return handleRemoval(queryClient, token, change.channel.id)

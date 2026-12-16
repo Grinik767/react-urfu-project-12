@@ -1,5 +1,6 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useState } from 'react'
+import { notifications } from '@mantine/notifications'
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
@@ -14,6 +15,9 @@ interface SocketProps {
   socket: Socket
 }
 
+const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callback)
+const getOnline = () => onlineManager.isOnline()
+
 function NotFoundPage() {
   const { t } = useTranslation()
 
@@ -26,8 +30,25 @@ function NotFoundPage() {
 }
 
 export default function App({ socket }: SocketProps) {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const [queryClient] = useState(() => new QueryClient())
+  const online = useSyncExternalStore(subscribeOnline, getOnline)
+
+  useEffect(() => {
+    if (online) return
+
+    const id = notifications.show({
+      id: 'offline',
+      message: t('chat.offline'),
+      color: 'red',
+      autoClose: false,
+      allowClose: false,
+      priority: 1,
+      role: 'alert',
+    })
+    return () => { notifications.hide(id) }
+  }, [online, t])
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -38,7 +59,7 @@ export default function App({ socket }: SocketProps) {
             <Route
               path="/"
               element={token
-                ? <ChatPage key={token} socket={socket} token={token} />
+                ? <ChatPage key={token} socket={socket} token={token} online={online} />
                 : <Navigate to="/login" replace />}
             />
             <Route path="/login" element={<LoginPage />} />

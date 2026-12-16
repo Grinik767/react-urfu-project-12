@@ -7,6 +7,7 @@ const ru = {
     backHome: 'Вернуться на главную',
   },
   actions: {
+    close: 'Закрыть уведомление',
     cancel: 'Отмена',
     retry: 'Повторить',
   },
@@ -69,6 +70,13 @@ const ru = {
     save: 'Сохранить',
     saving: 'Сохранение…',
     saveFailed: 'Не удалось сохранить канал. Попробуйте ещё раз.',
+  },
+  notifications: {
+    channels: {
+      add: 'Канал создан',
+      rename: 'Канал переименован',
+      remove: 'Канал удалён',
+    },
   },
   messages: {
     title: 'Сообщения',
