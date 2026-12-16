@@ -1,18 +1,19 @@
 import { notifications } from '@mantine/notifications'
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
-import ChatPage from './ChatPage'
 import Header from './Header'
 import LoginPage from './LoginPage'
 import SignupPage from './SignupPage'
 import './styles.css'
 
+const ChatPage = lazy(() => import('./ChatPage'))
+
 interface SocketProps {
-  socket: Socket
+  socket?: Socket
 }
 
 const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callback)
@@ -58,9 +59,11 @@ export default function App({ socket }: SocketProps) {
           <Routes>
             <Route
               path="/"
-              element={token
-                ? <ChatPage key={token} socket={socket} token={token} online={online} />
-                : <Navigate to="/login" replace />}
+              element={token ? (
+                <Suspense fallback={<p role="status">{t('chat.loading')}</p>}>
+                  <ChatPage key={token} socket={socket} token={token} online={online} />
+                </Suspense>
+              ) : <Navigate to="/login" replace />}
             />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />

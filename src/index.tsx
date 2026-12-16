@@ -1,5 +1,4 @@
 import { createRoot } from 'react-dom/client'
-import { io } from 'socket.io-client'
 import init from './init'
 
 const start = async () => {
@@ -8,8 +7,7 @@ const start = async () => {
     throw new Error('Root element is missing')
   }
 
-  const socket = io()
-  const app = await init(socket)
+  const app = await init()
   createRoot(root).render(app)
 }
 

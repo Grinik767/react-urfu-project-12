@@ -1,9 +1,9 @@
 import { notifications } from '@mantine/notifications'
 import { onlineManager } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { Socket } from 'socket.io-client'
+import { io, type Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
 import { useChatChannels } from './chat/channelQueries'
 import ChannelList from './chat/ChannelList'
@@ -14,13 +14,14 @@ import { useChatMessages } from './chat/messageQueries'
 import { useChatStore } from './chatStore'
 
 interface ChatPageProps {
-  socket: Socket
+  socket?: Socket
   token: string
   online: boolean
 }
 
-export default function ChatPage({ socket, token, online }: ChatPageProps) {
+export default function ChatPage({ socket: suppliedSocket, token, online }: ChatPageProps) {
   const { t } = useTranslation()
+  const [socket] = useState(() => suppliedSocket ?? io({ autoConnect: false }))
   const username = useAuthStore((state) => state.username)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
   const selectChannel = useChatStore((state) => state.selectChannel)
@@ -32,6 +33,13 @@ export default function ChatPage({ socket, token, online }: ChatPageProps) {
   const selectedChannel = channels.data?.find(({ id }) => id === selectedChannelId)
   const modalChannelId = modal && modal.type !== 'add' ? modal.channelId : null
   const modalChannel = channels.data?.find(({ id }) => id === modalChannelId)
+
+  useEffect(() => {
+    if (suppliedSocket) return
+
+    socket.connect()
+    return () => { socket.disconnect() }
+  }, [socket, suppliedSocket])
 
   useEffect(() => {
     if (channels.data && selectedChannelId && !selectedChannel) selectChannel(null)
