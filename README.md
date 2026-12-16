@@ -41,6 +41,14 @@ make start
 
 Файл `render.yaml` задаёт бесплатный веб-сервис Node.js, команды сборки и запуска.
 
+### Мониторинг ошибок в Bugsink
+
+Создайте проект в [Bugsink](https://www.bugsink.com/docs/quickstart/) и скопируйте его DSN. В настройках сервиса Render откройте **Environment**, добавьте `VITE_SENTRY_DSN` со значением DSN и выберите **Save, rebuild, and deploy**. Vite считывает эту переменную при сборке фронтенда.
+
+После деплоя откройте чат и выполните в консоли браузера `setTimeout(() => { throw new Error('Bugsink smoke test') }, 0)`. Проверьте появление ошибки `Bugsink smoke test` в списке Issues проекта Bugsink.
+
+Для локальной проверки можно задать `VITE_SENTRY_DSN` в файле `.env.local` и заново запустить Vite. При пустой переменной мониторинг отключён.
+
 ---
 
 <details>
