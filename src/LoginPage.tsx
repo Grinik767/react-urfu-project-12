@@ -1,9 +1,11 @@
+import { Anchor, Box, Button, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { requestSession } from './authApi'
 import { useAuthStore } from './appStores'
+import AuthPanel from './AuthPanel'
 
 interface LoginValues {
   username: string
@@ -39,32 +41,31 @@ export default function LoginPage() {
   }
 
   return (
-    <section className="panel">
-      <h1>{t('auth.login.title')}</h1>
-      <form className="auth-form" onSubmit={form.onSubmit(handleSubmit)}>
-        <label htmlFor="username">{t('auth.login.username')}</label>
-        <input
-          id="username"
-          name="username"
-          autoComplete="username"
-          {...form.getInputProps('username')}
-        />
-
-        <label htmlFor="password">{t('auth.fields.password')}</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          {...form.getInputProps('password')}
-        />
-
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" disabled={form.submitting}>{t('auth.login.submit')}</button>
-      </form>
-      <p className="auth-switch">
-        <Trans i18nKey="auth.login.signupPrompt" components={{ signupLink: <Link to="/signup" /> }} />
-      </p>
-    </section>
+    <AuthPanel
+      title={t('auth.login.title')}
+      footer={<Trans i18nKey="auth.login.signupPrompt" components={{ signupLink: <Anchor component={Link} to="/signup" /> }} />}
+    >
+      <Box component="form" onSubmit={form.onSubmit(handleSubmit)}>
+        <Stack gap="sm">
+          <TextInput
+            label={t('auth.login.username')}
+            id="username"
+            name="username"
+            autoComplete="username"
+            {...form.getInputProps('username')}
+          />
+          <PasswordInput
+            label={t('auth.fields.password')}
+            id="password"
+            name="password"
+            autoComplete="current-password"
+            visibilityToggleButtonProps={{ 'aria-label': t('auth.fields.togglePassword') }}
+            {...form.getInputProps('password')}
+          />
+          {error && <Text size="sm" c="red" role="alert">{error}</Text>}
+          <Button type="submit" variant="outline" loading={form.submitting}>{t('auth.login.submit')}</Button>
+        </Stack>
+      </Box>
+    </AuthPanel>
   )
 }

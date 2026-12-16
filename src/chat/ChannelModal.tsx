@@ -1,5 +1,5 @@
+import { Box, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
-import { useEffect, useRef } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import type { Channel } from '../chatApi'
@@ -24,30 +24,20 @@ interface DialogProps {
 }
 
 function Dialog({ title, pending, onClose, children }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null)
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog) return
-
-    dialog.showModal()
-    dialog.querySelector<HTMLElement>('[data-initial-focus]')?.focus()
-    return () => dialog.close()
-  }, [])
+  const { t } = useTranslation()
 
   return (
-    <dialog
-      ref={ref}
-      className="channel-dialog"
-      aria-labelledby="channel-dialog-title"
-      onCancel={(event) => {
-        event.preventDefault()
-        if (!pending) onClose()
-      }}
+    <Modal
+      opened
+      centered
+      title={title}
+      onClose={onClose}
+      closeOnEscape={!pending}
+      closeOnClickOutside={!pending}
+      closeButtonProps={{ disabled: pending, 'aria-label': t('actions.closeDialog') }}
     >
-      <h2 id="channel-dialog-title">{title}</h2>
       {children}
-    </dialog>
+    </Modal>
   )
 }
 
@@ -85,27 +75,27 @@ function ChannelNameForm({ modal, channel, channels, token, online, onClose }: C
 
   return (
     <Dialog title={t(renaming ? 'channels.renameTitle' : 'channels.add')} pending={mutation.isPending} onClose={onClose}>
-      <form className="channel-dialog-form" onSubmit={submit}>
-        <label htmlFor="channel-name">{t('channels.name')}</label>
-        <input
-          id="channel-name"
-          name="name"
-          autoComplete="off"
-          data-initial-focus
-          aria-invalid={Boolean(form.errors.name)}
-          aria-describedby={form.errors.name ? 'channel-name-error' : undefined}
-          readOnly={mutation.isPending}
-          {...form.getInputProps('name', { withError: false })}
-        />
-        {form.errors.name && <p id="channel-name-error" className="form-error" role="alert">{form.errors.name}</p>}
-        {mutation.isError && <p className="form-error" role="alert">{t('channels.saveFailed')}</p>}
-        <div className="channel-dialog-actions">
-          <button type="button" onClick={onClose} disabled={mutation.isPending}>{t('actions.cancel')}</button>
-          <button type="submit" disabled={!online || mutation.isPending}>
-            {t(mutation.isPending ? 'channels.saving' : renaming ? 'channels.save' : 'channels.create')}
-          </button>
-        </div>
-      </form>
+      <Box component="form" onSubmit={submit}>
+        <Stack gap="sm">
+          <TextInput
+            id="channel-name"
+            name="name"
+            label={t('channels.name')}
+            autoComplete="off"
+            data-autofocus
+            readOnly={mutation.isPending}
+            errorProps={{ role: 'alert' }}
+            {...form.getInputProps('name')}
+          />
+          {mutation.isError && <Text size="sm" c="red" role="alert">{t('channels.saveFailed')}</Text>}
+          <Group justify="flex-end" gap="xs">
+            <Button type="button" variant="default" onClick={onClose} disabled={mutation.isPending}>{t('actions.cancel')}</Button>
+            <Button type="submit" loading={mutation.isPending} disabled={!online}>
+              {t(mutation.isPending ? 'channels.saving' : renaming ? 'channels.save' : 'channels.create')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Dialog>
   )
 }
@@ -127,21 +117,23 @@ function RemoveChannelForm({ channel, token, online, onClose }: {
 
   return (
     <Dialog title={t('channels.removeTitle')} pending={mutation.isPending} onClose={onClose}>
-      <form className="channel-dialog-form" onSubmit={submit}>
-        <p>
-          <Trans
-            i18nKey="channels.removeConfirmation"
-            components={{ channel: <strong>{t('channels.displayName', { name: channel.name })}</strong> }}
-          />
-        </p>
-        {mutation.isError && <p className="form-error" role="alert">{t('channels.removeFailed')}</p>}
-        <div className="channel-dialog-actions">
-          <button type="button" onClick={onClose} disabled={mutation.isPending}>{t('actions.cancel')}</button>
-          <button type="submit" data-initial-focus data-danger disabled={!online || mutation.isPending}>
-            {t(mutation.isPending ? 'channels.removing' : 'channels.remove')}
-          </button>
-        </div>
-      </form>
+      <Box component="form" onSubmit={submit}>
+        <Stack gap="sm">
+          <Text>
+            <Trans
+              i18nKey="channels.removeConfirmation"
+              components={{ channel: <Text span inherit fw={700}>{t('channels.displayName', { name: channel.name })}</Text> }}
+            />
+          </Text>
+          {mutation.isError && <Text size="sm" c="red" role="alert">{t('channels.removeFailed')}</Text>}
+          <Group justify="flex-end" gap="xs">
+            <Button type="button" variant="default" onClick={onClose} disabled={mutation.isPending}>{t('actions.cancel')}</Button>
+            <Button type="submit" data-autofocus color="red" loading={mutation.isPending} disabled={!online}>
+              {t(mutation.isPending ? 'channels.removing' : 'channels.remove')}
+            </Button>
+          </Group>
+        </Stack>
+      </Box>
     </Dialog>
   )
 }

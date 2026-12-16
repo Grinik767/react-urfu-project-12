@@ -1,3 +1,4 @@
+import { Alert, Anchor, Button, Container, Divider, Flex, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -80,47 +81,60 @@ export default function ChatPage({ socket: suppliedSocket, token, online }: Chat
   }
 
   return (
-    <section className="chat" aria-labelledby="chat-title">
-      <header className="chat-header">
-        <h1 id="chat-title">{t('app.title')}</h1>
-        <p role="status">{connectionStatus}</p>
-      </header>
+    <Container fluid maw={1320} h="calc(100dvh - var(--app-shell-header-height))" mih={420} p="md">
+      <Paper component="section" aria-labelledby="chat-title" withBorder shadow="xs" radius="md" h="100%">
+        <Stack h="100%" gap={0}>
+          <Group component="header" justify="space-between" px="md" py="xs" gap="xs">
+            <Title id="chat-title" order={1} size="h3">{t('app.title')}</Title>
+            <Text size="sm" c="dimmed" role="status">{connectionStatus}</Text>
+          </Group>
+          <Divider />
 
-      {hasError && (
-        <div className="chat-notice">
-          <p role="alert">{t('chat.loadFailed')}</p>
-          <button type="button" onClick={retry}>{t('actions.retry')}</button>
-        </div>
-      )}
+          {hasError && (
+            <Alert color="red" mx="md" mt="sm">
+              <Group gap="xs" justify="space-between">
+                <Text size="sm">{t('chat.loadFailed')}</Text>
+                <Button variant="subtle" color="red" size="compact-sm" onClick={retry}>{t('actions.retry')}</Button>
+              </Group>
+            </Alert>
+          )}
 
-      <div className="chat-layout">
-        <ChannelList
-          channels={channels.data}
-          activeChannelId={activeChannel?.id}
-          isLoading={channels.isPending}
-          canAdd={online && Boolean(channels.data)}
-          onSelect={selectChannel}
-          onManage={setModal}
-        />
+          <Flex direction={{ base: 'column', sm: 'row' }} flex={1} mih={0}>
+            <ChannelList
+              channels={channels.data}
+              activeChannelId={activeChannel?.id}
+              isLoading={channels.isPending}
+              canAdd={online && Boolean(channels.data)}
+              onSelect={selectChannel}
+              onManage={setModal}
+            />
+            <Divider hiddenFrom="sm" />
+            <Divider orientation="vertical" visibleFrom="sm" />
 
-        {activeChannel && (
-          <section className="conversation" aria-labelledby="channel-title">
-            <h2 id="channel-title">{t('channels.displayName', { name: activeChannel.name })}</h2>
-            <MessageList messages={channelMessages} isLoading={messages.isPending} />
-            {username ? (
-              <MessageForm
-                key={activeChannel.id}
-                channelId={activeChannel.id}
-                token={token}
-                username={username}
-                online={online}
-              />
-            ) : (
-              <p><Trans i18nKey="chat.loginToSend" components={{ loginLink: <Link to="/login" /> }} /></p>
+            {activeChannel && (
+              <Flex component="section" direction="column" flex={1} mih={0} miw={0} aria-labelledby="channel-title">
+                <Title order={2} id="channel-title" size="h4" px="md" py="xs" lineClamp={1}>
+                  {t('channels.displayName', { name: activeChannel.name })}
+                </Title>
+                <Divider />
+                <MessageList messages={channelMessages} isLoading={messages.isPending} />
+                <Divider />
+                {username ? (
+                  <MessageForm
+                    key={activeChannel.id}
+                    channelId={activeChannel.id}
+                    token={token}
+                    username={username}
+                    online={online}
+                  />
+                ) : (
+                  <Text p="sm"><Trans i18nKey="chat.loginToSend" components={{ loginLink: <Anchor component={Link} to="/login" /> }} /></Text>
+                )}
+              </Flex>
             )}
-          </section>
-        )}
-      </div>
+          </Flex>
+        </Stack>
+      </Paper>
       {modal && channels.data && (
         <ChannelModal
           key={`${modal.type}:${modalChannelId ?? ''}`}
@@ -132,6 +146,6 @@ export default function ChatPage({ socket: suppliedSocket, token, online }: Chat
           onClose={() => setModal(null)}
         />
       )}
-    </section>
+    </Container>
   )
 }

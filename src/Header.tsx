@@ -1,3 +1,4 @@
+import { Anchor, AppShell, Box, Button, Group } from '@mantine/core'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -19,11 +20,13 @@ export default function Header() {
   }
 
   return (
-    <header className="site-header">
-      <nav className="site-nav" aria-label={t('app.navigation')}>
-        <Link to="/">{t('app.brand')}</Link>
-        {token && <button type="button" onClick={handleLogout}>{t('auth.logout')}</button>}
-      </nav>
-    </header>
+    <AppShell.Header>
+      <Box component="nav" aria-label={t('app.navigation')} h="100%" px="md">
+        <Group justify="space-between" h="100%" maw={1280} mx="auto">
+          <Anchor component={Link} to="/" fw={700} c="dark.9" underline="never">{t('app.brand')}</Anchor>
+          {token && <Button variant="outline" size="compact-sm" onClick={handleLogout}>{t('auth.logout')}</Button>}
+        </Group>
+      </Box>
+    </AppShell.Header>
   )
 }

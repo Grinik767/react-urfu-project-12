@@ -3,11 +3,13 @@ const ru = {
     title: 'Чат Хекслета',
     brand: 'Hexlet Chat',
     navigation: 'Основная навигация',
+    loading: 'Загрузка…',
     notFound: '404 — Страница не найдена',
     backHome: 'Вернуться на главную',
   },
   actions: {
     close: 'Закрыть уведомление',
+    closeDialog: 'Закрыть диалог',
     cancel: 'Отмена',
     retry: 'Повторить',
   },
@@ -17,6 +19,7 @@ const ru = {
       username: 'Имя пользователя',
       password: 'Пароль',
       confirmPassword: 'Подтвердите пароль',
+      togglePassword: 'Показать или скрыть пароль',
     },
     login: {
       title: 'Вход в чат',
@@ -42,7 +45,6 @@ const ru = {
     },
   },
   chat: {
-    loading: 'Загрузка чата…',
     connecting: 'Подключаемся к чату…',
     offline: 'Нет подключения к интернету',
     connected: 'Сервер подключён',

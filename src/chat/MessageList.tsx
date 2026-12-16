@@ -1,3 +1,4 @@
+import { List, ScrollArea, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type { Message } from '../chatApi'
 import { censorProfanity } from './profanity'
@@ -11,16 +12,18 @@ export default function MessageList({ messages, isLoading }: MessageListProps) {
   const { t } = useTranslation()
 
   return (
-    <div className="messages">
-      {isLoading && <p role="status">{t('messages.loading')}</p>}
-      {messages?.length === 0 && <p>{t('messages.empty')}</p>}
+    <ScrollArea flex={1} mih={0} type="auto" offsetScrollbars>
+      {isLoading && <Text p="md" c="dimmed" role="status">{t('messages.loading')}</Text>}
+      {messages?.length === 0 && <Text p="md" c="dimmed">{t('messages.empty')}</Text>}
       {messages && messages.length > 0 && (
-        <ul aria-label={t('messages.title')}>
+        <List role="list" aria-label={t('messages.title')} listStyleType="none" spacing="xs" p="md">
           {messages.map(({ id, username, body }) => (
-            <li key={id}><strong>{username}</strong> {censorProfanity(body)}</li>
+            <List.Item key={id}>
+              <Text span inherit fw={700}>{username}</Text> {censorProfanity(body)}
+            </List.Item>
           ))}
-        </ul>
+        </List>
       )}
-    </div>
+    </ScrollArea>
   )
 }

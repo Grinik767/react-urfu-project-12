@@ -1,6 +1,6 @@
 # Чат (Slack)
 
-[![hexlet-check](https://github.com/Grinik767/react-urfu-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Grinik767/react-urfu-project-12/actions)
+[![hexlet-check](https://github.com/Grinik767/react-urfu-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/Grinik767/react-urfu-project-12/actions/workflows/hexlet-check.yml)
 
 Напишите real-time приложение на React, используя AJAX, REST, websockets, React (с хуками) + Zustand + TanStack Query + @mantine/form
 
@@ -55,6 +55,8 @@ make start
 <summary>Автоматические тесты Хекслета</summary>
 
 Проверка Хекслета настроена в `.github/workflows/hexlet-check.yml`. На этапе ревью браузерные тесты монтируют приложение через `src/init.tsx`.
+
+Локально можно проверить стиль кода командой `npm run lint`, а типы — командой `npm run typecheck`.
 
 </details>
 

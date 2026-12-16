@@ -1,10 +1,12 @@
+import { apiRoutes } from './apiRoutes'
+
 interface Credentials {
   username: string
   password: string
 }
 
 export async function requestSession(action: 'login' | 'signup', credentials: Credentials) {
-  const response = await fetch(`/api/v1/${action}`, {
+  const response = await fetch(apiRoutes.session(action), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(credentials),

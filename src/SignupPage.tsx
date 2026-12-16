@@ -1,9 +1,11 @@
+import { Anchor, Box, Button, PasswordInput, Stack, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { requestSession } from './authApi'
 import { useAuthStore } from './appStores'
+import AuthPanel from './AuthPanel'
 
 interface SignupValues {
   username: string
@@ -12,9 +14,9 @@ interface SignupValues {
 }
 
 const fields = [
-  { name: 'username', type: 'text', autoComplete: 'username' },
-  { name: 'password', type: 'password', autoComplete: 'new-password' },
-  { name: 'confirmPassword', type: 'password', autoComplete: 'new-password' },
+  { name: 'username', Input: TextInput, autoComplete: 'username' },
+  { name: 'password', Input: PasswordInput, autoComplete: 'new-password' },
+  { name: 'confirmPassword', Input: PasswordInput, autoComplete: 'new-password' },
 ] as const
 
 const usernameLimits = { min: 3, max: 20 }
@@ -62,38 +64,33 @@ export default function SignupPage() {
   }
 
   return (
-    <section className="panel">
-      <h1>{t('auth.signup.title')}</h1>
-      <form className="auth-form" onSubmit={form.onSubmit(handleSubmit)} noValidate>
-        {fields.map(({ name, type, autoComplete }) => {
-          const fieldError = form.errors[name]
-          const id = `signup-${name}`
-          return (
-            <div className="auth-field" key={name}>
-              <label htmlFor={id}>{t(`auth.fields.${name}`)}</label>
-              <input
-                {...form.getInputProps(name, { withError: false })}
-                id={id}
-                name={name}
-                type={type}
-                autoComplete={autoComplete}
-                required
-                readOnly={form.submitting}
-                aria-invalid={Boolean(fieldError)}
-                aria-describedby={fieldError ? `${id}-error` : undefined}
-              />
-              {fieldError && <p id={`${id}-error`} className="form-error" role="alert">{fieldError}</p>}
-            </div>
-          )
-        })}
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" disabled={form.submitting}>
-          {t(form.submitting ? 'auth.signup.pending' : 'auth.signup.submit')}
-        </button>
-      </form>
-      <p className="auth-switch">
-        <Trans i18nKey="auth.signup.loginPrompt" components={{ loginLink: <Link to="/login" /> }} />
-      </p>
-    </section>
+    <AuthPanel
+      title={t('auth.signup.title')}
+      footer={<Trans i18nKey="auth.signup.loginPrompt" components={{ loginLink: <Anchor component={Link} to="/login" /> }} />}
+    >
+      <Box component="form" onSubmit={form.onSubmit(handleSubmit)} noValidate>
+        <Stack gap="sm">
+          {fields.map(({ name, Input, autoComplete }) => (
+            <Input
+              key={name}
+              id={`signup-${name}`}
+              name={name}
+              label={t(`auth.fields.${name}`)}
+              autoComplete={autoComplete}
+              required
+              withAsterisk={false}
+              readOnly={form.submitting}
+              errorProps={{ role: 'alert' }}
+              {...(Input === PasswordInput && { visibilityToggleButtonProps: { 'aria-label': t('auth.fields.togglePassword') } })}
+              {...form.getInputProps(name)}
+            />
+          ))}
+          {error && <Text size="sm" c="red" role="alert">{error}</Text>}
+          <Button type="submit" variant="outline" loading={form.submitting}>
+            {t(form.submitting ? 'auth.signup.pending' : 'auth.signup.submit')}
+          </Button>
+        </Stack>
+      </Box>
+    </AuthPanel>
   )
 }

@@ -1,3 +1,4 @@
+import { Box, Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -26,25 +27,25 @@ export default function MessageForm({ channelId, token, username, online }: Mess
   }
 
   return (
-    <form className="message-form" onSubmit={handleSubmit}>
-      <label htmlFor="message">{t('messages.newMessage')}</label>
-      <div className="message-controls">
-        <input
-          id="message"
-          name="body"
-          value={draft}
-          onChange={(event) => setDraft(event.currentTarget.value)}
-          disabled={mutation.isPending}
-        />
-        <button type="submit" disabled={!draft.trim() || !online || mutation.isPending}>
-          {t(mutation.isPending ? 'messages.sending' : 'messages.send')}
-        </button>
-      </div>
-      {mutation.isError && (
-        <p className="form-error" role="alert">
-          {t('messages.sendFailed')}
-        </p>
-      )}
-    </form>
+    <Box component="form" onSubmit={handleSubmit}>
+      <Stack gap="xs" p="sm">
+        <Group gap="xs" align="end" wrap="nowrap">
+          <TextInput
+            id="message"
+            label={t('messages.newMessage')}
+            flex={1}
+            miw={0}
+            name="body"
+            value={draft}
+            onChange={(event) => setDraft(event.currentTarget.value)}
+            disabled={mutation.isPending}
+          />
+          <Button type="submit" loading={mutation.isPending} disabled={!draft.trim() || !online}>
+            {t(mutation.isPending ? 'messages.sending' : 'messages.send')}
+          </Button>
+        </Group>
+        {mutation.isError && <Text size="sm" c="red" role="alert">{t('messages.sendFailed')}</Text>}
+      </Stack>
+    </Box>
   )
 }
