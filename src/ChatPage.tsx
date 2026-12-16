@@ -1,10 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { onlineManager, useQuery } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
-import { getChannels, getMessages, sendMessage } from './chatApi'
+import ChannelList from './chat/ChannelList'
+import MessageForm from './chat/MessageForm'
+import MessageList from './chat/MessageList'
+import { useChatMessages } from './chat/messageQueries'
+import { getChannels } from './chatApi'
 import { useChatStore } from './chatStore'
 
 interface ChatPageProps {
@@ -12,54 +15,11 @@ interface ChatPageProps {
   token: string
 }
 
-interface MessageFormProps {
-  channelId: string
-  token: string
-  username: string
-}
-
-const messagesKey = (token: string) => ['chat', token, 'messages'] as const
-
-function MessageForm({ channelId, token, username }: MessageFormProps) {
-  const [draft, setDraft] = useState('')
-  const queryClient = useQueryClient()
-  const mutation = useMutation({
-    mutationFn: (body: string) => sendMessage(token, { body, channelId, username }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: messagesKey(token) }),
-  })
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const body = draft.trim()
-    if (!body || mutation.isPending) {
-      return
-    }
-
-    mutation.mutate(body, { onSuccess: () => setDraft('') })
-  }
-
-  return (
-    <form className="message-form" onSubmit={handleSubmit}>
-      <label htmlFor="message">Новое сообщение</label>
-      <div className="message-controls">
-        <input
-          id="message"
-          name="body"
-          value={draft}
-          onChange={(event) => setDraft(event.currentTarget.value)}
-          disabled={mutation.isPending}
-        />
-        <button type="submit" disabled={!draft.trim() || mutation.isPending}>
-          Отправить
-        </button>
-      </div>
-      {mutation.isError && <p className="form-error" role="alert">Не удалось отправить сообщение.</p>}
-    </form>
-  )
-}
+const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callback)
+const getOnline = () => onlineManager.isOnline()
 
 export default function ChatPage({ socket, token }: ChatPageProps) {
-  const [connected, setConnected] = useState(socket.connected)
+  const online = useSyncExternalStore(subscribeOnline, getOnline)
   const username = useAuthStore((state) => state.username)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
   const selectChannel = useChatStore((state) => state.selectChannel)
@@ -69,24 +29,14 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
     queryFn: ({ signal }) => getChannels(token, signal),
     retry: 1,
   })
-  const messages = useQuery({
-    queryKey: messagesKey(token),
-    queryFn: ({ signal }) => getMessages(token, signal),
-    retry: 1,
-  })
+  const { messages, connected } = useChatMessages(socket, token)
 
-  useEffect(() => {
-    const updateConnection = () => setConnected(socket.connected)
-
-    socket.on('connect', updateConnection)
-    socket.on('disconnect', updateConnection)
-    updateConnection()
-
-    return () => {
-      socket.off('connect', updateConnection)
-      socket.off('disconnect', updateConnection)
-    }
-  }, [socket])
+  let connectionStatus = 'Подключаемся к чату…'
+  if (!online) {
+    connectionStatus = 'Нет подключения к интернету'
+  } else if (connected) {
+    connectionStatus = 'Сервер подключён'
+  }
 
   const activeChannel = channels.data?.find(({ id }) => id === selectedChannelId)
     ?? channels.data?.find(({ name }) => name === 'general')
@@ -107,7 +57,7 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
     <section className="chat" aria-labelledby="chat-title">
       <header className="chat-header">
         <h1 id="chat-title">Чат Хекслета</h1>
-        <p role="status">{connected ? 'Сервер подключён' : 'Ожидание подключения к серверу'}</p>
+        <p role="status">{connectionStatus}</p>
       </header>
 
       {hasError && (
@@ -118,43 +68,26 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
       )}
 
       <div className="chat-layout">
-        <aside className="channels" aria-labelledby="channels-title">
-          <h2 id="channels-title">Каналы</h2>
-          {channels.isPending && <p role="status">Загрузка каналов…</p>}
-          {channels.data?.length === 0 && <p>Каналов пока нет.</p>}
-          <ul>
-            {channels.data?.map(({ id, name }) => (
-              <li key={id}>
-                <button
-                  type="button"
-                  aria-pressed={id === activeChannel?.id}
-                  onClick={() => selectChannel(id)}
-                >
-                  # {name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </aside>
+        <ChannelList
+          channels={channels.data}
+          activeChannelId={activeChannel?.id}
+          isLoading={channels.isPending}
+          onSelect={selectChannel}
+        />
 
         {activeChannel && (
           <section className="conversation" aria-labelledby="channel-title">
             <h2 id="channel-title"># {activeChannel.name}</h2>
-            <div className="messages">
-              {messages.isPending && <p role="status">Загрузка сообщений…</p>}
-              {channelMessages?.length === 0 && <p>В этом канале пока нет сообщений.</p>}
-              {channelMessages && channelMessages.length > 0 && (
-                <ul aria-label="Сообщения">
-                  {channelMessages.map(({ id, username, body }) => (
-                    <li key={id}><strong>{username}</strong> {body}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            {username
-              ? <MessageForm key={activeChannel.id} channelId={activeChannel.id} token={token} username={username} />
-              : <p><Link to="/login">Войдите снова</Link>, чтобы отправлять сообщения.</p>
-            }
+            <MessageList messages={channelMessages} isLoading={messages.isPending} />
+            {username ? (
+              <MessageForm
+                key={activeChannel.id}
+                channelId={activeChannel.id}
+                token={token}
+                username={username}
+                online={online}
+              />
+            ) : <p><Link to="/login">Войдите снова</Link>, чтобы отправлять сообщения.</p>}
           </section>
         )}
       </div>
