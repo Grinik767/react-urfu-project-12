@@ -4,7 +4,9 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
 import ChatPage from './ChatPage'
+import Header from './Header'
 import LoginPage from './LoginPage'
+import SignupPage from './SignupPage'
 import './styles.css'
 
 interface SocketProps {
@@ -27,6 +29,7 @@ export default function App({ socket }: SocketProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <Header />
         <main className="page">
           <Routes>
             <Route
@@ -36,6 +39,7 @@ export default function App({ socket }: SocketProps) {
                 : <Navigate to="/login" replace />}
             />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>

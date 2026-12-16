@@ -5,6 +5,7 @@ interface AuthState {
   token: string | null
   username: string | null
   setSession: (token: string, username: string) => void
+  clearSession: () => void
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -13,6 +14,7 @@ export const useAuthStore = create<AuthState>()(
       token: null,
       username: null,
       setSession: (token, username) => set({ token, username }),
+      clearSession: () => set({ token: null, username: null }),
     }),
     {
       name: 'auth',

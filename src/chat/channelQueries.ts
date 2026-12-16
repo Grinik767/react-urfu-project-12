@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { Socket } from 'socket.io-client'
+import { useAuthStore } from '../authStore'
 import { addChannel, getChannels, removeChannel, renameChannel } from '../chatApi'
 import type { Channel } from '../chatApi'
 import { useChatStore } from '../chatStore'
@@ -75,6 +76,8 @@ export function useChangeChannel(token: string) {
     networkMode: 'always',
     retry: false,
     onSuccess: (channel, change) => {
+      if (useAuthStore.getState().token !== token) return
+
       if (change.type === 'remove') {
         return handleRemoval(queryClient, token, change.channel.id)
       }

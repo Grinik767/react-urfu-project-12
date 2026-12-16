@@ -1,6 +1,7 @@
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { requestSession } from './authApi'
 import { useAuthStore } from './authStore'
 
 interface LoginValues {
@@ -20,28 +21,15 @@ export default function LoginPage() {
     setError('')
 
     try {
-      const response = await fetch('/api/v1/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      })
-
-      if (response.status === 401) {
-        setError('Неверные имя пользователя или пароль')
+      const session = await requestSession('login', values)
+      if (!session.ok) {
+        setError(session.status === 401
+          ? 'Неверные имя пользователя или пароль'
+          : 'Не удалось войти. Попробуйте ещё раз.')
         return
       }
 
-      if (!response.ok) {
-        throw new Error(`Login request failed with status ${response.status}`)
-      }
-
-      const data: unknown = await response.json()
-      if (!data || typeof data !== 'object' || !('token' in data)
-        || typeof data.token !== 'string' || !data.token) {
-        throw new Error('Login response is missing a token')
-      }
-
-      setSession(data.token, values.username)
+      setSession(session.token, values.username)
       navigate('/', { replace: true })
     } catch {
       setError('Не удалось войти. Попробуйте ещё раз.')
@@ -50,9 +38,8 @@ export default function LoginPage() {
 
   return (
     <section className="panel">
-      <Link to="/">Чат Хекслета</Link>
       <h1>Вход в чат</h1>
-      <form className="login-form" onSubmit={form.onSubmit(handleSubmit)}>
+      <form className="auth-form" onSubmit={form.onSubmit(handleSubmit)}>
         <label htmlFor="username">Имя пользователя</label>
         <input
           id="username"
@@ -73,6 +60,7 @@ export default function LoginPage() {
         {error && <p className="form-error" role="alert">{error}</p>}
         <button type="submit" disabled={form.submitting}>Войти</button>
       </form>
+      <p className="auth-switch">Нет аккаунта? <Link to="/signup">Зарегистрироваться</Link></p>
     </section>
   )
 }

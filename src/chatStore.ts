@@ -7,6 +7,7 @@ interface ChatState {
   modal: ChannelModal | null
   selectChannel: (id: string | null) => void
   setModal: (modal: ChannelModal | null) => void
+  resetChat: () => void
 }
 
 export const useChatStore = create<ChatState>()((set) => ({
@@ -14,4 +15,5 @@ export const useChatStore = create<ChatState>()((set) => ({
   modal: null,
   selectChannel: (selectedChannelId) => set({ selectedChannelId }),
   setModal: (modal) => set({ modal }),
+  resetChat: () => set({ selectedChannelId: null, modal: null }),
 }))
