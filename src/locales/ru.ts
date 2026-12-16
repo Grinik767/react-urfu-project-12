@@ -49,6 +49,7 @@ const ru = {
     loginToSend: '<loginLink>Войдите снова</loginLink>, чтобы отправлять сообщения.',
   },
   channels: {
+    profaneName: 'Имя канала не должно содержать нецензурных слов.',
     title: 'Каналы',
     displayName: '# {{name}}',
     loading: 'Загрузка каналов…',

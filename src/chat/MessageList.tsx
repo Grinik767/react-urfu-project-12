@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { Message } from '../chatApi'
+import { censorProfanity } from './profanity'
 
 interface MessageListProps {
   messages: Message[] | undefined
@@ -16,7 +17,7 @@ export default function MessageList({ messages, isLoading }: MessageListProps) {
       {messages && messages.length > 0 && (
         <ul aria-label={t('messages.title')}>
           {messages.map(({ id, username, body }) => (
-            <li key={id}><strong>{username}</strong> {body}</li>
+            <li key={id}><strong>{username}</strong> {censorProfanity(body)}</li>
           ))}
         </ul>
       )}

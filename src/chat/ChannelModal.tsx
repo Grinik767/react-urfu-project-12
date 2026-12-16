@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import type { Channel } from '../chatApi'
 import type { ChannelModal as ModalState } from '../chatStore'
 import { useChangeChannel } from './channelQueries'
+import { censorProfanity } from './profanity'
 
 interface ChannelModalProps {
   modal: ModalState
@@ -64,6 +65,7 @@ function ChannelNameForm({ modal, channel, channels, token, online, onClose }: C
       name: (value) => {
         const name = value.trim()
         return validateLength(name)
+          ?? (censorProfanity(name) !== name ? t('channels.profaneName') : null)
           ?? (channels.some((item) => item.id !== channel?.id && item.name === name)
             ? t('channels.duplicateName')
             : null)

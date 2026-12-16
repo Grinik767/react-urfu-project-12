@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import type { Socket } from 'socket.io-client'
 import { getMessages, sendMessage } from '../chatApi'
 import type { Message } from '../chatApi'
+import { censorProfanity } from './profanity'
 
 const messagesKey = (token: string) => ['chat', token, 'messages'] as const
 
@@ -80,7 +81,7 @@ export function useSendMessage(token: string, channelId: string, username: strin
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: string) => sendMessage(token, { body, channelId, username }),
+    mutationFn: (body: string) => sendMessage(token, { body: censorProfanity(body), channelId, username }),
     networkMode: 'always',
     retry: false,
     onSuccess: (message) => cacheMessage(queryClient, token, message),
