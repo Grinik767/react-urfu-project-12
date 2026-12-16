@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSendMessage } from './messageQueries'
 
 interface MessageFormProps {
@@ -10,6 +11,7 @@ interface MessageFormProps {
 }
 
 export default function MessageForm({ channelId, token, username, online }: MessageFormProps) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState('')
   const mutation = useSendMessage(token, channelId, username)
 
@@ -25,7 +27,7 @@ export default function MessageForm({ channelId, token, username, online }: Mess
 
   return (
     <form className="message-form" onSubmit={handleSubmit}>
-      <label htmlFor="message">Новое сообщение</label>
+      <label htmlFor="message">{t('messages.newMessage')}</label>
       <div className="message-controls">
         <input
           id="message"
@@ -35,12 +37,12 @@ export default function MessageForm({ channelId, token, username, online }: Mess
           disabled={mutation.isPending}
         />
         <button type="submit" disabled={!draft.trim() || !online || mutation.isPending}>
-          {mutation.isPending ? 'Отправка…' : 'Отправить'}
+          {t(mutation.isPending ? 'messages.sending' : 'messages.send')}
         </button>
       </div>
       {mutation.isError && (
         <p className="form-error" role="alert">
-          Не удалось подтвердить отправку. Проверьте чат перед повторной попыткой.
+          {t('messages.sendFailed')}
         </p>
       )}
     </form>

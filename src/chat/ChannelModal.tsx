@@ -1,6 +1,7 @@
 import { hasLength, useForm } from '@mantine/form'
 import { useEffect, useRef } from 'react'
 import type { FormEvent, ReactNode } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import type { Channel } from '../chatApi'
 import type { ChannelModal as ModalState } from '../chatStore'
 import { useChangeChannel } from './channelQueries'
@@ -49,9 +50,11 @@ function Dialog({ title, pending, onClose, children }: DialogProps) {
   )
 }
 
-const validateLength = hasLength({ min: 3, max: 20 }, 'Введите от 3 до 20 символов.')
+const nameLimits = { min: 3, max: 20 }
 
 function ChannelNameForm({ modal, channel, channels, token, online, onClose }: ChannelModalProps) {
+  const { t } = useTranslation()
+  const validateLength = hasLength(nameLimits, t('channels.nameLength', nameLimits))
   const mutation = useChangeChannel(token)
   const renaming = modal.type === 'rename'
   const form = useForm({
@@ -62,7 +65,7 @@ function ChannelNameForm({ modal, channel, channels, token, online, onClose }: C
         const name = value.trim()
         return validateLength(name)
           ?? (channels.some((item) => item.id !== channel?.id && item.name === name)
-            ? 'Канал с таким именем уже существует.'
+            ? t('channels.duplicateName')
             : null)
       },
     },
@@ -79,9 +82,9 @@ function ChannelNameForm({ modal, channel, channels, token, online, onClose }: C
   })
 
   return (
-    <Dialog title={renaming ? 'Переименовать канал' : 'Добавить канал'} pending={mutation.isPending} onClose={onClose}>
+    <Dialog title={t(renaming ? 'channels.renameTitle' : 'channels.add')} pending={mutation.isPending} onClose={onClose}>
       <form className="channel-dialog-form" onSubmit={submit}>
-        <label htmlFor="channel-name">Имя канала</label>
+        <label htmlFor="channel-name">{t('channels.name')}</label>
         <input
           id="channel-name"
           name="name"
@@ -93,11 +96,11 @@ function ChannelNameForm({ modal, channel, channels, token, online, onClose }: C
           {...form.getInputProps('name', { withError: false })}
         />
         {form.errors.name && <p id="channel-name-error" className="form-error" role="alert">{form.errors.name}</p>}
-        {mutation.isError && <p className="form-error" role="alert">Не удалось сохранить канал. Попробуйте ещё раз.</p>}
+        {mutation.isError && <p className="form-error" role="alert">{t('channels.saveFailed')}</p>}
         <div className="channel-dialog-actions">
-          <button type="button" onClick={onClose} disabled={mutation.isPending}>Отмена</button>
+          <button type="button" onClick={onClose} disabled={mutation.isPending}>{t('actions.cancel')}</button>
           <button type="submit" disabled={!online || mutation.isPending}>
-            {mutation.isPending ? 'Сохранение…' : renaming ? 'Сохранить' : 'Добавить'}
+            {t(mutation.isPending ? 'channels.saving' : renaming ? 'channels.save' : 'channels.create')}
           </button>
         </div>
       </form>
@@ -111,6 +114,7 @@ function RemoveChannelForm({ channel, token, online, onClose }: {
   online: boolean
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   const mutation = useChangeChannel(token)
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -120,14 +124,19 @@ function RemoveChannelForm({ channel, token, online, onClose }: {
   }
 
   return (
-    <Dialog title="Удалить канал" pending={mutation.isPending} onClose={onClose}>
+    <Dialog title={t('channels.removeTitle')} pending={mutation.isPending} onClose={onClose}>
       <form className="channel-dialog-form" onSubmit={submit}>
-        <p>Удалить канал <strong># {channel.name}</strong> и все его сообщения?</p>
-        {mutation.isError && <p className="form-error" role="alert">Не удалось удалить канал. Попробуйте ещё раз.</p>}
+        <p>
+          <Trans
+            i18nKey="channels.removeConfirmation"
+            components={{ channel: <strong>{t('channels.displayName', { name: channel.name })}</strong> }}
+          />
+        </p>
+        {mutation.isError && <p className="form-error" role="alert">{t('channels.removeFailed')}</p>}
         <div className="channel-dialog-actions">
-          <button type="button" onClick={onClose} disabled={mutation.isPending}>Отмена</button>
+          <button type="button" onClick={onClose} disabled={mutation.isPending}>{t('actions.cancel')}</button>
           <button type="submit" data-initial-focus data-danger disabled={!online || mutation.isPending}>
-            {mutation.isPending ? 'Удаление…' : 'Удалить'}
+            {t(mutation.isPending ? 'channels.removing' : 'channels.remove')}
           </button>
         </div>
       </form>

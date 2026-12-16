@@ -1,5 +1,6 @@
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { requestSession } from './authApi'
 import { useAuthStore } from './authStore'
@@ -10,6 +11,7 @@ interface LoginValues {
 }
 
 export default function LoginPage() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setSession = useAuthStore((state) => state.setSession)
   const [error, setError] = useState('')
@@ -24,23 +26,23 @@ export default function LoginPage() {
       const session = await requestSession('login', values)
       if (!session.ok) {
         setError(session.status === 401
-          ? 'Неверные имя пользователя или пароль'
-          : 'Не удалось войти. Попробуйте ещё раз.')
+          ? t('auth.login.invalidCredentials')
+          : t('auth.login.failed'))
         return
       }
 
       setSession(session.token, values.username)
       navigate('/', { replace: true })
     } catch {
-      setError('Не удалось войти. Попробуйте ещё раз.')
+      setError(t('auth.login.failed'))
     }
   }
 
   return (
     <section className="panel">
-      <h1>Вход в чат</h1>
+      <h1>{t('auth.login.title')}</h1>
       <form className="auth-form" onSubmit={form.onSubmit(handleSubmit)}>
-        <label htmlFor="username">Имя пользователя</label>
+        <label htmlFor="username">{t('auth.fields.username')}</label>
         <input
           id="username"
           name="username"
@@ -48,7 +50,7 @@ export default function LoginPage() {
           {...form.getInputProps('username')}
         />
 
-        <label htmlFor="password">Пароль</label>
+        <label htmlFor="password">{t('auth.fields.password')}</label>
         <input
           id="password"
           name="password"
@@ -58,9 +60,11 @@ export default function LoginPage() {
         />
 
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button type="submit" disabled={form.submitting}>Войти</button>
+        <button type="submit" disabled={form.submitting}>{t('auth.login.submit')}</button>
       </form>
-      <p className="auth-switch">Нет аккаунта? <Link to="/signup">Зарегистрироваться</Link></p>
+      <p className="auth-switch">
+        <Trans i18nKey="auth.login.signupPrompt" components={{ signupLink: <Link to="/signup" /> }} />
+      </p>
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import { onlineManager } from '@tanstack/react-query'
 import { useEffect, useSyncExternalStore } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
@@ -20,6 +21,7 @@ const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callba
 const getOnline = () => onlineManager.isOnline()
 
 export default function ChatPage({ socket, token }: ChatPageProps) {
+  const { t } = useTranslation()
   const online = useSyncExternalStore(subscribeOnline, getOnline)
   const username = useAuthStore((state) => state.username)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
@@ -38,11 +40,11 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
     if (channels.data && modalChannelId && !modalChannel) setModal(null)
   }, [channels.data, modalChannel, modalChannelId, selectedChannel, selectedChannelId, selectChannel, setModal])
 
-  let connectionStatus = 'Подключаемся к чату…'
+  let connectionStatus: string = t('chat.connecting')
   if (!online) {
-    connectionStatus = 'Нет подключения к интернету'
+    connectionStatus = t('chat.offline')
   } else if (connected) {
-    connectionStatus = 'Сервер подключён'
+    connectionStatus = t('chat.connected')
   }
 
   const activeChannel = selectedChannel
@@ -63,14 +65,14 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
   return (
     <section className="chat" aria-labelledby="chat-title">
       <header className="chat-header">
-        <h1 id="chat-title">Чат Хекслета</h1>
+        <h1 id="chat-title">{t('app.title')}</h1>
         <p role="status">{connectionStatus}</p>
       </header>
 
       {hasError && (
         <div className="chat-notice">
-          <p role="alert">Не удалось загрузить данные чата.</p>
-          <button type="button" onClick={retry}>Повторить</button>
+          <p role="alert">{t('chat.loadFailed')}</p>
+          <button type="button" onClick={retry}>{t('actions.retry')}</button>
         </div>
       )}
 
@@ -86,7 +88,7 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
 
         {activeChannel && (
           <section className="conversation" aria-labelledby="channel-title">
-            <h2 id="channel-title"># {activeChannel.name}</h2>
+            <h2 id="channel-title">{t('channels.displayName', { name: activeChannel.name })}</h2>
             <MessageList messages={channelMessages} isLoading={messages.isPending} />
             {username ? (
               <MessageForm
@@ -96,7 +98,9 @@ export default function ChatPage({ socket, token }: ChatPageProps) {
                 username={username}
                 online={online}
               />
-            ) : <p><Link to="/login">Войдите снова</Link>, чтобы отправлять сообщения.</p>}
+            ) : (
+              <p><Trans i18nKey="chat.loginToSend" components={{ loginLink: <Link to="/login" /> }} /></p>
+            )}
           </section>
         )}
       </div>

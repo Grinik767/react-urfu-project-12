@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
 import { useAuthStore } from './authStore'
@@ -14,10 +15,12 @@ interface SocketProps {
 }
 
 function NotFoundPage() {
+  const { t } = useTranslation()
+
   return (
     <section className="panel">
-      <h1>404 — Страница не найдена</h1>
-      <Link to="/">Вернуться на главную</Link>
+      <h1>{t('app.notFound')}</h1>
+      <Link to="/">{t('app.backHome')}</Link>
     </section>
   )
 }
