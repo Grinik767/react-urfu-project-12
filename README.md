@@ -19,7 +19,7 @@
 ```bash
 git clone https://github.com/Grinik767/react-urfu-project-12.git
 cd react-urfu-project-12
-npm ci
+make install
 ```
 
 ## Использование
@@ -54,7 +54,7 @@ make start
 <details>
 <summary>Автоматические тесты Хекслета</summary>
 
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
+Проверка Хекслета настроена в `.github/workflows/hexlet-check.yml`. На этапе ревью браузерные тесты монтируют приложение через `src/init.tsx`.
 
 </details>
 

@@ -1,19 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuthStore } from './authStore'
-import { useChatStore } from './chatStore'
+import { useAuthStore, useChatStore } from './appStores'
 
 export default function Header() {
   const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const clearSession = useAuthStore((state) => state.clearSession)
+  const resetChat = useChatStore((state) => state.resetChat)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
 
   const handleLogout = () => {
     clearSession()
-    useChatStore.getState().resetChat()
+    resetChat()
     queryClient.clear()
     navigate('/login', { replace: true })
   }

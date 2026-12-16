@@ -1,14 +1,14 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-interface AuthState {
+export interface AuthState {
   token: string | null
   username: string | null
   setSession: (token: string, username: string) => void
   clearSession: () => void
 }
 
-export const useAuthStore = create<AuthState>()(
+export const createAuthStore = () => createStore<AuthState>()(
   persist(
     (set) => ({
       token: null,

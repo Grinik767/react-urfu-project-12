@@ -1,17 +1,15 @@
 import { notifications } from '@mantine/notifications'
-import { onlineManager } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { io, type Socket } from 'socket.io-client'
-import { useAuthStore } from './authStore'
+import { useAppStores, useAuthStore, useChatStore } from './appStores'
 import { useChatChannels } from './chat/channelQueries'
 import ChannelList from './chat/ChannelList'
 import ChannelModal from './chat/ChannelModal'
 import MessageForm from './chat/MessageForm'
 import MessageList from './chat/MessageList'
 import { useChatMessages } from './chat/messageQueries'
-import { useChatStore } from './chatStore'
 
 interface ChatPageProps {
   socket?: Socket
@@ -21,6 +19,7 @@ interface ChatPageProps {
 
 export default function ChatPage({ socket: suppliedSocket, token, online }: ChatPageProps) {
   const { t } = useTranslation()
+  const { notifications: notificationStore } = useAppStores()
   const [socket] = useState(() => suppliedSocket ?? io({ autoConnect: false }))
   const username = useAuthStore((state) => state.username)
   const selectedChannelId = useChatStore((state) => state.selectedChannelId)
@@ -60,16 +59,16 @@ export default function ChatPage({ socket: suppliedSocket, token, online }: Chat
   const hasError = channels.isError || messages.isError
 
   useEffect(() => {
-    if (!hasError || !onlineManager.isOnline()) return
+    if (!hasError || !online) return
 
     notifications.show({
       id: 'chat-load-error',
-      message: t('chat.loadFailed'),
+      message: t('notifications.connectionError'),
       color: 'red',
       role: 'alert',
       closeButtonProps: { 'aria-label': t('actions.close') },
-    })
-  }, [hasError, channels.errorUpdatedAt, messages.errorUpdatedAt, t])
+    }, notificationStore)
+  }, [hasError, online, notificationStore, channels.errorUpdatedAt, messages.errorUpdatedAt, t])
 
   const retry = () => {
     if (channels.isError) {

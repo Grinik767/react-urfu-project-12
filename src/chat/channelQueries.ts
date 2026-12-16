@@ -4,10 +4,9 @@ import type { QueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Socket } from 'socket.io-client'
-import { useAuthStore } from '../authStore'
+import { useAppStores } from '../appStores'
 import { addChannel, getChannels, removeChannel, renameChannel } from '../chatApi'
 import type { Channel } from '../chatApi'
-import { useChatStore } from '../chatStore'
 import { removeChannelMessages } from './messageQueries'
 
 const channelsKey = (token: string) => ['chat', token, 'channels'] as const
@@ -61,6 +60,7 @@ type ChannelChange = { type: 'add'; name: string }
 export function useChangeChannel(token: string) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const { auth, chat, notifications: notificationStore } = useAppStores()
 
   return useMutation({
     mutationFn: async (change: ChannelChange) => {
@@ -79,14 +79,14 @@ export function useChangeChannel(token: string) {
     networkMode: 'always',
     retry: false,
     onSuccess: (channel, change) => {
-      if (useAuthStore.getState().token !== token) return
+      if (auth.getState().token !== token) return
 
       notifications.show({
         message: t(`notifications.channels.${change.type}`),
         color: 'green',
         role: 'status',
         closeButtonProps: { 'aria-label': t('actions.close') },
-      })
+      }, notificationStore)
 
       if (change.type === 'remove') {
         return handleRemoval(queryClient, token, change.channel.id)
@@ -97,7 +97,7 @@ export function useChangeChannel(token: string) {
         void queryClient.cancelQueries({ queryKey })
         queryClient.setQueryData<Channel[]>(queryKey, (channels) =>
           channels?.some(({ id }) => id === channel.id) ? channels : [...(channels ?? []), channel])
-        useChatStore.getState().selectChannel(channel.id)
+        chat.getState().selectChannel(channel.id)
       }
 
       return refreshChannels(queryClient, token)

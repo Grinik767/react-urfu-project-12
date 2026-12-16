@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { requestSession } from './authApi'
-import { useAuthStore } from './authStore'
+import { useAuthStore } from './appStores'
 
 interface LoginValues {
   username: string
@@ -42,7 +42,7 @@ export default function LoginPage() {
     <section className="panel">
       <h1>{t('auth.login.title')}</h1>
       <form className="auth-form" onSubmit={form.onSubmit(handleSubmit)}>
-        <label htmlFor="username">{t('auth.fields.username')}</label>
+        <label htmlFor="username">{t('auth.login.username')}</label>
         <input
           id="username"
           name="username"

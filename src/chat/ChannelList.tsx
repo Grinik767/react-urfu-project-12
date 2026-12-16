@@ -45,7 +45,7 @@ function ChannelMenu({ channel, onManage }: {
         }
       }}
     >
-      <summary ref={trigger} aria-label={t('channels.manage', { channel: label })}>
+      <summary ref={trigger} role="button" aria-label={t('channels.manage')} aria-description={label}>
         {t('channels.menuIcon')}
       </summary>
       <div className="channel-menu-actions">
@@ -63,7 +63,7 @@ export default function ChannelList({ channels, activeChannelId, isLoading, canA
     <aside className="channels" aria-labelledby="channels-title">
       <div className="channels-heading">
         <h2 id="channels-title">{t('channels.title')}</h2>
-        <button type="button" aria-label={t('channels.add')} onClick={() => onManage({ type: 'add' })} disabled={!canAdd}>
+        <button type="button" title={t('channels.add')} onClick={() => onManage({ type: 'add' })} disabled={!canAdd}>
           {t('channels.addIcon')}
         </button>
       </div>

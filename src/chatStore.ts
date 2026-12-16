@@ -1,8 +1,8 @@
-import { create } from 'zustand'
+import { createStore } from 'zustand'
 
 export type ChannelModal = { type: 'add' } | { type: 'rename' | 'remove'; channelId: string }
 
-interface ChatState {
+export interface ChatState {
   selectedChannelId: string | null
   modal: ChannelModal | null
   selectChannel: (id: string | null) => void
@@ -10,7 +10,7 @@ interface ChatState {
   resetChat: () => void
 }
 
-export const useChatStore = create<ChatState>()((set) => ({
+export const createChatStore = () => createStore<ChatState>()((set) => ({
   selectedChannelId: null,
   modal: null,
   selectChannel: (selectedChannelId) => set({ selectedChannelId }),

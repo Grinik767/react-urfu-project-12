@@ -1,10 +1,9 @@
 import { notifications } from '@mantine/notifications'
-import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import type { Socket } from 'socket.io-client'
-import { useAuthStore } from './authStore'
+import { useAppStores, useAuthStore } from './appStores'
 import Header from './Header'
 import LoginPage from './LoginPage'
 import SignupPage from './SignupPage'
@@ -16,8 +15,16 @@ interface SocketProps {
   socket?: Socket
 }
 
-const subscribeOnline = (callback: () => void) => onlineManager.subscribe(callback)
-const getOnline = () => onlineManager.isOnline()
+function subscribeOnline(callback: () => void) {
+  window.addEventListener('online', callback)
+  window.addEventListener('offline', callback)
+  return () => {
+    window.removeEventListener('online', callback)
+    window.removeEventListener('offline', callback)
+  }
+}
+
+const getOnline = () => navigator.onLine
 
 function NotFoundPage() {
   const { t } = useTranslation()
@@ -33,7 +40,7 @@ function NotFoundPage() {
 export default function App({ socket }: SocketProps) {
   const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
-  const [queryClient] = useState(() => new QueryClient())
+  const { notifications: notificationStore } = useAppStores()
   const online = useSyncExternalStore(subscribeOnline, getOnline)
 
   useEffect(() => {
@@ -41,36 +48,34 @@ export default function App({ socket }: SocketProps) {
 
     const id = notifications.show({
       id: 'offline',
-      message: t('chat.offline'),
+      message: t('notifications.connectionError'),
       color: 'red',
       autoClose: false,
       allowClose: false,
       priority: 1,
       role: 'alert',
-    })
-    return () => { notifications.hide(id) }
-  }, [online, t])
+    }, notificationStore)
+    return () => { notifications.hide(id, notificationStore) }
+  }, [online, notificationStore, t])
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Header />
-        <main className="page">
-          <Routes>
-            <Route
-              path="/"
-              element={token ? (
-                <Suspense fallback={<p role="status">{t('chat.loading')}</p>}>
-                  <ChatPage key={token} socket={socket} token={token} online={online} />
-                </Suspense>
-              ) : <Navigate to="/login" replace />}
-            />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </main>
-      </BrowserRouter>
-    </QueryClientProvider>
+    <BrowserRouter>
+      <Header />
+      <main className="page">
+        <Routes>
+          <Route
+            path="/"
+            element={token ? (
+              <Suspense fallback={<p role="status">{t('chat.loading')}</p>}>
+                <ChatPage key={token} socket={socket} token={token} online={online} />
+              </Suspense>
+            ) : <Navigate to="/login" replace />}
+          />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
   )
 }

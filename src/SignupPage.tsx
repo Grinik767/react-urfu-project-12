@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { requestSession } from './authApi'
-import { useAuthStore } from './authStore'
+import { useAuthStore } from './appStores'
 
 interface SignupValues {
   username: string
